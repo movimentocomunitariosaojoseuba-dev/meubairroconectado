@@ -1,0 +1,13 @@
+services:
+  bairro-conectado-ia:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "file:./dev.db"
+      NEXT_PUBLIC_APP_URL: "https://seu-dominio-ou-ip-publico.com"
+    volumes:
+      - bairro_sqlite:/app/prisma
+
+volumes:
+  bairro_sqlite:

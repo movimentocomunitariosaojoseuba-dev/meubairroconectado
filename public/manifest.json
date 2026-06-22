@@ -1,0 +1,19 @@
+{
+  "name": "Bairro Conectado IA",
+  "short_name": "Bairro IA",
+  "description": "Aplicativo comunitário para cadastro de moradores, demandas e convites de WhatsApp.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFD400",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

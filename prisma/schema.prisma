@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Bairro {
+  id          String   @id @default(cuid())
+  nome        String
+  codigo      String   @unique
+  regiao      String
+  observacoes String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  agentes       Agente[]
+  moradores     Morador[]
+  demandas      Demanda[]
+  listasFisicas ListaFisica[]
+  configuracoes Configuracao[] @relation("BairroPadrao")
+}
+
+model Agente {
+  id        String   @id @default(cuid())
+  nome      String
+  telefone  String
+  bairroId  String
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bairro        Bairro        @relation(fields: [bairroId], references: [id])
+  moradores     Morador[]
+  listasFisicas ListaFisica[]
+  configuracoes Configuracao[] @relation("AgentePadrao")
+}
+
+model Morador {
+  id                String   @id @default(cuid())
+  nomeCompleto      String
+  whatsappDigitado  String
+  whatsappLimpo     String
+  bairroId          String
+  ruaReferencia     String?
+  autorizaGrupo     Boolean  @default(false)
+  demandaPrincipal  String?
+  observacao        String?
+  statusContato     String   @default("Não chamado")
+  agenteId          String?
+  sincronizado      Boolean  @default(true)
+  origemCadastro    String   @default("online")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  bairro   Bairro    @relation(fields: [bairroId], references: [id])
+  agente   Agente?   @relation(fields: [agenteId], references: [id])
+  demandas Demanda[]
+  logsContato LogContato[]
+
+  @@unique([whatsappLimpo, bairroId])
+}
+
+model Demanda {
+  id        String   @id @default(cuid())
+  categoria String
+  descricao String
+  prioridade String  @default("Media")
+  status    String   @default("Aberta")
+  bairroId  String
+  moradorId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bairro  Bairro   @relation(fields: [bairroId], references: [id])
+  morador Morador? @relation(fields: [moradorId], references: [id])
+}
+
+model ListaFisica {
+  id                String   @id @default(cuid())
+  codigo            String   @unique
+  bairroId          String
+  agenteId          String
+  dataColeta        DateTime
+  statusConferencia String   @default("em campo")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  bairro Bairro @relation(fields: [bairroId], references: [id])
+  agente Agente @relation(fields: [agenteId], references: [id])
+}
+
+model Configuracao {
+  id                         String @id @default(cuid())
+  nomeOrganizacao            String
+  nomeGrupoWhatsapp          String @default("Grupo Comunitário Bairro da Luz e Adjacências")
+  mensagemWhatsapp           String
+  mensagemConviteGrupo       String
+  linkGrupoWhatsapp          String?
+  telefoneContatoOrganizacao String?
+  nomeContatoOrganizacao     String?
+  textoConsentimento         String
+  textoConsentimentoGrupo    String
+  bairroPadraoId             String?
+  agentePadraoId             String?
+  modoUso                    String @default("local/offline")
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  bairroPadrao Bairro? @relation("BairroPadrao", fields: [bairroPadraoId], references: [id])
+  agentePadrao Agente? @relation("AgentePadrao", fields: [agentePadraoId], references: [id])
+}
+
+model SincronizacaoPendente {
+  id          String   @id @default(cuid())
+  tipo        String
+  payload     String
+  status      String   @default("pendente")
+  tentativas  Int      @default(0)
+  erro        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  sincronizadoEm DateTime?
+}
+
+model LogContato {
+  id        String   @id @default(cuid())
+  moradorId String
+  tipo      String
+  status    String
+  observacao String?
+  createdAt DateTime @default(now())
+
+  morador Morador @relation(fields: [moradorId], references: [id])
+}

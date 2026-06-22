@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+build
+.env
+.env.local
+*.tsbuildinfo
+*.db
+*.db-journal
+prisma/dev.db
+work/*.log
